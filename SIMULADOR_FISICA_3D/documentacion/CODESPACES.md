@@ -227,6 +227,7 @@ bash scripts/escritorio_codespace.sh --detener
 | `can't open file '/workspaces/.../main.py'` | Está en la raíz del repositorio | `cd SIMULADOR_FISICA_3D` antes de `python main.py` (o use el `main.py` de la raíz) |
 | `No module named tkinter` | La imagen no trae Tk | `sudo apt-get install -y python3-tk` y repite |
 | `No se pudo abrir la ventana del simulador: no display name…` | No hay pantalla | Usa `--demo` o el escritorio virtual (sección 5) |
+| El mensaje dice «Pantalla virtual detectada: :1» | El escritorio sí está activo, falta exportar `DISPLAY` | `export DISPLAY=:1` en esa misma terminal y repite `python main.py --sin-3d` |
 | El puerto 6080 no aparece | El script no se ejecutó bien | Revisa `/tmp/xvfb.log`, `/tmp/x11vnc.log`, `/tmp/websockify.log` |
 | La ventana se ve borrosa o cortada | Resolución del escritorio virtual | Ejecuta `GEOMETRIA=1920x1080x24 bash scripts/escritorio_codespace.sh` |
 | El codespace se suspende | Inactividad | Vuelve a abrirlo desde github.com/codespaces; los archivos se conservan |

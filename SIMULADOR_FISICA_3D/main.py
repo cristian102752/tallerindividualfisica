@@ -31,6 +31,23 @@ VERSION = "1.0.0"
 TITULO = "Simulador 3D de Física · Movimiento y Caída Libre"
 
 
+def _pantallas_virtuales() -> list[str]:
+    """Pistas sobre pantallas X ya activas (por ejemplo Xvfb en :1).
+
+    Se leen los sockets de /tmp/.X11-unix: si el usuario ya arrancó el
+    escritorio virtual pero olvidó ``export DISPLAY``, se le puede indicar
+    exactamente qué número usar.
+    """
+    pantallas: list[str] = []
+    try:
+        for socket in sorted(Path("/tmp/.X11-unix").glob("X*")):
+            sufijo = socket.name[1:]
+            if sufijo.isdigit():
+                pantallas.append(f":{sufijo}")
+    except OSError:
+        pass
+    return pantallas
+
 def _ruta_desde_aqui(destino: Path) -> str:
     """Devuelve `destino` como ruta ejecutable desde la carpeta actual.
 
@@ -225,6 +242,7 @@ def ejecutar_interfaz(preferir_3d: bool = True) -> int:
     try:
         aplicacion = interfaz.crear_aplicacion(preferir_3d=preferir_3d)
     except Exception as error:  # por ejemplo: sin pantalla (Codespaces, SSH, servidor)
+        pantallas = _pantallas_virtuales()
         print(_linea())
         print("  No se pudo abrir la ventana del simulador:")
         print(f"  {error}")
@@ -243,7 +261,14 @@ def ejecutar_interfaz(preferir_3d: bool = True) -> int:
         print("       O todo de una vez (arranca el escritorio y la interfaz):")
         print(f"         bash {_ruta_desde_aqui(RAIZ / 'scripts' / 'iniciar_codespace.sh')}")
         print("")
+        if pantallas:
+            print(f"  Pantalla virtual detectada: {' '.join(pantallas)}")
+            print("  Si el escritorio ya está en marcha, basta con:")
+            print(f"         export DISPLAY={pantallas[0]}")
+            print(f"         python {_ruta_desde_aqui(RAIZ / 'main.py')} --sin-3d")
+            print("")
         print("  Recuerde abrir el puerto 6080 en la pestaña PORTS del editor.")
+        print("  La dirección debe terminar en /vnc.html si no se abre sola.")
         print("  La escena 3D de VPython requiere un navegador con acceso a")
         print("  localhost; conviene ejecutarla en su computador (Windows).")
         print(_linea())
