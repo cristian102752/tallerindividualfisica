@@ -1,1 +1,47 @@
 # tallerindividualfisica
+
+Actividad práctica del **SENA · ADSO**: **Simulador 3D de física — movimiento de
+los cuerpos y caída libre**.
+
+El proyecto completo está en la carpeta **[`SIMULADOR_FISICA_3D/`](SIMULADOR_FISICA_3D/)**.
+
+---
+
+## Inicio rápido
+
+```bat
+cd SIMULADOR_FISICA_3D
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+python main.py            :: interfaz + escena 3D en el navegador
+python main.py --demo     :: demostración por consola + gráficas PNG
+```
+
+En Linux/macOS: `source .venv/bin/activate` y `python3 main.py`.
+
+---
+
+## Contenido
+
+| Archivo / carpeta | Descripción |
+|---|---|
+| `SIMULADOR_FISICA_3D/main.py` | Punto de entrada (interfaz, `--demo`, `--sin-3d`) |
+| `SIMULADOR_FISICA_3D/fisica.py` | Motor de cálculo y validaciones |
+| `SIMULADOR_FISICA_3D/simulacion_3d.py` | Escena 3D con VPython |
+| `SIMULADOR_FISICA_3D/graficas.py` | Gráficas con Matplotlib |
+| `SIMULADOR_FISICA_3D/interfaz.py` | Interfaz Tkinter y animación |
+| `SIMULADOR_FISICA_3D/experimentos.py` | Historial y comparación de experimentos |
+| `SIMULADOR_FISICA_3D/README.md` | Documentación completa del proyecto |
+| `SIMULADOR_FISICA_3D/documentacion/` | Guía de presentación, pruebas y capturas |
+| `SIMULADOR_FISICA_3D/pruebas/` | 51 pruebas automáticas (pytest) |
+
+## Documentación
+
+* **[README del proyecto](SIMULADOR_FISICA_3D/README.md)** — instalación,
+  variables, fórmulas, módulos, ejemplos y solución de problemas.
+* **[Guía de presentación](SIMULADOR_FISICA_3D/documentacion/GUIA_PRESENTACION.md)** —
+  explicación sencilla para el instructor y guion de exposición.
+* **[Pruebas y validación](SIMULADOR_FISICA_3D/documentacion/PRUEBAS_Y_VALIDACION.md)** —
+  cálculos manuales vs. programa y lista de verificación de requisitos.

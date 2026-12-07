@@ -1,0 +1,26 @@
+# Archivos generados por Python y por las herramientas
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Datos generados por el simulador (historial e imágenes)
+datos/
+salidas/
+*.tmp
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+
+# Editores (se conserva .vscode/launch.json del proyecto)
+.idea/
+*.swp
