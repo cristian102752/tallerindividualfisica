@@ -161,6 +161,29 @@ pip install pytest
 python -m pytest pruebas -v
 ```
 
+### 5.5 Ejecutar en GitHub Codespaces (desde el navegador)
+
+El repositorio incluye `.devcontainer/` y un script de escritorio remoto, así que
+también se puede trabajar en la nube:
+
+```bash
+cd SIMULADOR_FISICA_3D
+pip install -r requirements.txt      # el devcontainer ya lo hace al crear el codespace
+python main.py --demo               # resultados + imágenes en salidas/
+python -m pytest pruebas -q         # 51 pruebas
+
+bash scripts/escritorio_codespace.sh   # escritorio virtual en el puerto 6080
+export DISPLAY=:1
+python main.py --sin-3d                # interfaz completa dentro del navegador
+```
+
+> La **escena 3D de VPython** necesita un navegador con acceso a `localhost` del
+> equipo donde corre Python; en Codespaces el contenedor no tiene navegador, por
+> eso allí se usa `--sin-3d` (todos los cálculos, el panel y las gráficas siguen
+> funcionando). Para la entrega con 3D, ejecute el programa en Windows.
+
+Guía detallada: [`documentacion/CODESPACES.md`](documentacion/CODESPACES.md).
+
 ---
 
 ## 6. Estructura del proyecto y responsabilidad de cada archivo
@@ -177,6 +200,9 @@ SIMULADOR_FISICA_3D/
 ├── requirements.txt        Dependencias
 ├── README.md               Este documento
 │
+├── scripts/
+│   └── escritorio_codespace.sh  Escritorio virtual (Xvfb + noVNC) para Codespaces
+│
 ├── pruebas/                Pruebas automáticas (pytest)
 │   ├── conftest.py
 │   ├── test_fisica.py
@@ -186,6 +212,7 @@ SIMULADOR_FISICA_3D/
 ├── documentacion/
 │   ├── GUIA_PRESENTACION.md    Explicación sencilla para el instructor
 │   ├── PRUEBAS_Y_VALIDACION.md Cálculos manuales y verificación de requisitos
+│   ├── CODESPACES.md           Guía para ejecutarlo en GitHub Codespaces
 │   └── capturas/               Imágenes de ejemplo generadas por el programa
 │
 ├── datos/                  (se crea sola) historial experimentos.json / .csv
@@ -421,6 +448,7 @@ el desplazamiento: el cuerpo de 2 kg avanza 6.32 m y el de 10 kg sólo 4.69 m.
 | La escena 3D no aparece | El navegador bloqueó `http://localhost` o hay otra pestaña abierta | Pulse *“Abrir escena 3D en el navegador”*, permita ventanas emergentes y recargue la pestaña |
 | La escena 3D muestra “iniciando…” mucho tiempo | El navegador no se conectó | Espere o use `python main.py --sin-3d`; el simulador funciona igual |
 | `No module named tkinter` (Linux) | Falta el paquete del sistema | `sudo apt install python3-tk` |
+| `No se pudo abrir la ventana… no display name` | Entorno sin escritorio (Codespaces, SSH) | `python main.py --demo` o `bash scripts/escritorio_codespace.sh` + `--sin-3d` |
 | `python` no se reconoce en Windows | Python no está en el PATH | Reinstale Python marcando “Add python.exe to PATH” o use `py main.py` |
 | La ventana se ve cortada | Resolución pequeña | La ventana es redimensionable; también puede usar `--sin-3d` |
 | Las gráficas tardan en abrir | Equipo lento | Es normal la primera vez (Matplotlib carga sus fuentes) |

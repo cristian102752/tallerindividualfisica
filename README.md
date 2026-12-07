@@ -21,6 +21,22 @@ python main.py --demo     :: demostración por consola + gráficas PNG
 
 En Linux/macOS: `source .venv/bin/activate` y `python3 main.py`.
 
+**¿Sin computador a mano?** También se puede ejecutar en **GitHub Codespaces**:
+abre el repositorio → *Code* → *Codespaces* (elige la rama del Pull Request) y en
+la terminal:
+
+```bash
+cd SIMULADOR_FISICA_3D
+python main.py --demo          # resultados y gráficas PNG
+bash scripts/escritorio_codespace.sh   # escritorio en el navegador (puerto 6080)
+export DISPLAY=:1
+python main.py --sin-3d
+```
+
+Guía paso a paso: [`SIMULADOR_FISICA_3D/documentacion/CODESPACES.md`](SIMULADOR_FISICA_3D/documentacion/CODESPACES.md).
+La escena 3D de VPython requiere un navegador con acceso a localhost: conviene
+ejecutarla en Windows.
+
 ---
 
 ## Contenido

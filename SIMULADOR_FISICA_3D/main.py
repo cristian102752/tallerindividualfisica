@@ -201,11 +201,37 @@ def ejecutar_interfaz(preferir_3d: bool = True) -> int:
         return 1
 
     if not interfaz.TKINTER_DISPONIBLE:
-        print("Tkinter no está disponible. Instale el paquete correspondiente "
-              "o ejecute el modo demostración con --demo.")
+        print(_linea())
+        print("  No se encontró Tkinter en este equipo.")
+        print("  · Windows/macOS: reinstale Python desde python.org (incluye Tkinter).")
+        print("  · Linux/Debian:  sudo apt install python3-tk")
+        print("  · Mientras tanto puede usar:  python main.py --demo")
+        print(_linea())
         return 1
 
-    aplicacion = interfaz.crear_aplicacion(preferir_3d=preferir_3d)
+    try:
+        aplicacion = interfaz.crear_aplicacion(preferir_3d=preferir_3d)
+    except Exception as error:  # por ejemplo: sin pantalla (Codespaces, SSH, servidor)
+        print(_linea())
+        print("  No se pudo abrir la ventana del simulador:")
+        print(f"  {error}")
+        print("")
+        print("  Si está en GitHub Codespaces o en un servidor Linux sin escritorio,")
+        print("  la ventana Tkinter necesita una pantalla. Tiene dos opciones:")
+        print("")
+        print("    1) Ver solo los resultados y las gráficas (no necesita pantalla):")
+        print("         python main.py --demo")
+        print("")
+        print("    2) Abrir el escritorio virtual en el navegador y luego la interfaz:")
+        print("         bash scripts/escritorio_codespace.sh")
+        print("         export DISPLAY=:1")
+        print("         python main.py --sin-3d")
+        print("")
+        print("  La escena 3D de VPython requiere un navegador con acceso a")
+        print("  localhost; conviene ejecutarla en su computador (Windows).")
+        print(_linea())
+        return 1
+
     codigo = 0
     try:
         aplicacion.mainloop()

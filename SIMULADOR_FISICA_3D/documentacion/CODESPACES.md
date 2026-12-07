@@ -1,0 +1,193 @@
+# Cómo abrir y ejecutar el simulador en GitHub Codespaces
+
+Esta guía explica cómo ejecutar el proyecto **en la nube, desde el navegador**,
+usando GitHub Codespaces (VS Code en línea).
+
+> **Importante:** Codespaces es un contenedor Linux **sin pantalla ni navegador**.
+> Por eso allí funcionan el cálculo, el modo demostración, las gráficas y las
+> pruebas automáticas; la **ventana Tkinter** requiere un escritorio virtual
+> (se explica más abajo) y la **escena 3D de VPython** debe ejecutarse en tu
+> computador (Windows), porque el navegador de tu equipo no puede alcanzar el
+> `localhost` del contenedor.
+
+---
+
+## 1. Qué funciona en Codespaces
+
+| Función | ¿Funciona en Codespaces? | Cómo |
+|---|---|---|
+| Cálculos, historial y comparación de experimentos | ✅ | `python main.py --demo` |
+| Gráficas de Matplotlib (PNG) | ✅ | se generan en `salidas/` |
+| Pruebas automáticas (51) | ✅ | `python -m pytest pruebas` |
+| Ventana completa del simulador (Tkinter) | ⚠️ con escritorio virtual | `scripts/escritorio_codespace.sh` + `--sin-3d` |
+| Escena 3D de VPython en el navegador | ❌ en Codespaces (✅ en Windows local) | ver sección 6 |
+
+---
+
+## 2. Crear el Codespace
+
+1. Entra al repositorio en GitHub: `cristian102752/tallerindividualfisica`.
+2. Pulsa el botón verde **`< > Code`** → pestaña **Codespaces** →
+   **“Create codespace on …”**.
+3. **Elige la rama correcta**: `arena/d3e43154-tallerindividualfisica`
+   (ahí está el código; si ya se fusionó el Pull Request, elige `main`).
+4. Espera a que se construya el contenedor. El `devcontainer` ya instala las
+   dependencias (`numpy`, `matplotlib`, `vpython`, `pytest`).
+
+Si prefieres hacerlo a mano, abre la terminal integrada (`` Ctrl + ` ``):
+
+```bash
+cd SIMULADOR_FISICA_3D
+pip install -r requirements.txt
+```
+
+---
+
+## 3. Opción A (la más rápida): resultados y gráficas
+
+```bash
+cd SIMULADOR_FISICA_3D
+python main.py --demo
+```
+
+Verás en la terminal la tabla comparativa, la verificación matemática y la ruta
+de las imágenes. Para verlas:
+
+* abre la barra lateral **Explorer** → carpeta **`salidas/`**;
+* haz clic en `graficas_experimento_1.png`, `comparacion_experimentos.png`,
+  `resumen_barras.png` (se abren en el visor de VS Code);
+* o usa **clic derecho → Download** para llevarlas al informe.
+
+También puedes abrir la carpeta con **clic derecho → Open Preview** o usar el
+comando `code salidas/graficas_experimento_1.png`.
+
+---
+
+## 4. Opción B: ejecutar las pruebas automáticas
+
+```bash
+cd SIMULADOR_FISICA_3D
+python -m pytest pruebas -q
+```
+
+Resultado esperado: `51 passed`. (En la barra lateral **Testing** de VS Code
+también aparecen las pruebas si activas pytest.)
+
+---
+
+## 5. Opción C: ver la interfaz completa con un escritorio virtual
+
+Tkinter necesita una pantalla. En Codespaces se simula con **Xvfb + x11vnc +
+noVNC**, que publica el escritorio en un puerto web.
+
+### 5.1 Iniciar el escritorio
+
+```bash
+cd SIMULADOR_FISICA_3D
+bash scripts/escritorio_codespace.sh
+```
+
+El script instala los paquetes la primera vez (1–2 minutos), arranca la pantalla
+virtual y muestra las instrucciones.
+
+### 5.2 Abrir el escritorio en el navegador
+
+1. En VS Code abre la pestaña **PORTS / PUERTOS** (panel inferior).
+2. Busca el puerto **6080** y pulsa **“Open in Browser”**
+   (si pregunta por la visibilidad, deja “Privada” con tu sesión iniciada).
+3. Se abre una pestaña con el escritorio vacío (noVNC).
+
+### 5.3 Lanzar el simulador dentro de ese escritorio
+
+En la misma terminal:
+
+```bash
+export DISPLAY=:1
+python main.py --sin-3d
+```
+
+La ventana del simulador aparece dentro de la pestaña de noVNC. Puedes usar el
+ratón y el teclado normalmente: cargar ejemplos, cambiar variables, simular,
+pausar, ver las gráficas y comparar experimentos.
+
+> **Sugerencia:** si la ventana se ve pequeña, cambia el tamaño del navegador o
+> reinicia el escritorio con otra resolución:
+> `GEOMETRIA=1920x1080x24 bash scripts/escritorio_codespace.sh --detener` y
+> vuelve a ejecutarlo.
+
+### 5.4 Detener el escritorio
+
+```bash
+bash scripts/escritorio_codespace.sh --detener
+```
+
+---
+
+## 6. ¿Y la escena 3D?
+
+VPython no dibuja en Python: crea un pequeño servidor web en el contenedor y el
+navegador carga la escena desde `http://localhost:<puerto>`, conectándose por
+WebSocket a otro puerto local. Ese `localhost` es el del **contenedor**, no el de
+tu equipo, y Codespaces publica los puertos con dominios
+`https://<codespace>-<puerto>.app.github.dev`, así que la conexión WebSocket no
+se completa. Por eso:
+
+* **En Codespaces** usa `--sin-3d`: se mantienen todos los cálculos, el panel de
+  resultados, las gráficas y la comparación (todo lo evaluable del proyecto).
+* **Para la entrega con escena 3D**, ejecútalo en tu computador:
+
+```bat
+git clone https://github.com/cristian102752/tallerindividualfisica.git
+cd tallerindividualfisica
+git checkout arena/d3e43154-tallerindividualfisica
+cd SIMULADOR_FISICA_3D
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
+
+* Alternativa avanzada: **VS Code de escritorio** conectado al Codespace
+  (*Remote Explorer → Codespaces → Connect*). El reenvío de puertos lleva
+  `localhost` a tu equipo y, en algunos equipos, la escena 3D logra conectarse.
+  No está garantizado: VPython abre el navegador automáticamente, algo que no
+  ocurre dentro del contenedor.
+
+---
+
+## 7. Comandos de referencia rápida
+
+```bash
+# Situarse en el proyecto
+cd SIMULADOR_FISICA_3D
+
+# Dependencias
+pip install -r requirements.txt
+
+# Demostración + imágenes en salidas/
+python main.py --demo
+
+# Pruebas
+python -m pytest pruebas -q
+
+# Escritorio remoto (noVNC en el puerto 6080)
+bash scripts/escritorio_codespace.sh
+export DISPLAY=:1
+python main.py --sin-3d
+
+# Detener el escritorio
+bash scripts/escritorio_codespace.sh --detener
+```
+
+---
+
+## 8. Problemas frecuentes en Codespaces
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `No module named tkinter` | La imagen no trae Tk | `sudo apt-get install -y python3-tk` y repite |
+| `No se pudo abrir la ventana del simulador: no display name…` | No hay pantalla | Usa `--demo` o el escritorio virtual (sección 5) |
+| El puerto 6080 no aparece | El script no se ejecutó bien | Revisa `/tmp/xvfb.log`, `/tmp/x11vnc.log`, `/tmp/websockify.log` |
+| La ventana se ve borrosa o cortada | Resolución del escritorio virtual | Ejecuta `GEOMETRIA=1920x1080x24 bash scripts/escritorio_codespace.sh` |
+| El codespace se suspende | Inactividad | Vuelve a abrirlo desde github.com/codespaces; los archivos se conservan |
+| `pip` se demora mucho | VPython instala dependencias de Jupyter | Es normal la primera vez (1–2 min) |

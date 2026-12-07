@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Datos e imágenes generadas por el simulador
+SIMULADOR_FISICA_3D/datos/
+SIMULADOR_FISICA_3D/salidas/
+
+# Sistema
+.DS_Store
+Thumbs.db
