@@ -176,7 +176,7 @@ python -m pytest pruebas -q         # 51 pruebas
 bash scripts/iniciar_codespace.sh
 
 # …o paso a paso
-bash scripts/escritorio_codespace.sh   # escritorio virtual en el puerto 6080
+bash scripts/escritorio_codespace.sh   # escritorio en el puerto 6080 (/vnc.html)
 export DISPLAY=:1
 python main.py --sin-3d                # interfaz completa dentro del navegador
 ```

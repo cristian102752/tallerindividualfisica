@@ -107,6 +107,22 @@ virtual y muestra las instrucciones.
    (si pregunta por la visibilidad, deja “Privada” con tu sesión iniciada).
 3. Se abre una pestaña con el escritorio vacío (noVNC).
 
+El script deja una página de inicio que salta sola a `vnc.html` con
+`autoconnect=1`, así que **la dirección del puerto abre el escritorio
+directamente**.
+
+> **Si ves «Directory listing for /»** (un listado con `app/`, `core/`,
+> `vnc.html`…), es la carpeta de noVNC abierta sin página de inicio.
+> Agrega `/vnc.html` al final de la dirección:
+>
+> ```
+> https://<nombre-del-codespace>-6080.app.github.dev/vnc.html
+> ```
+>
+> Con `git pull` y volviendo a ejecutar el script, la dirección sin
+> `/vnc.html` también funciona. No necesitas reiniciar nada más: si noVNC
+> ya estaba en marcha con la carpeta antigua, el script lo reinicia solo.
+
 ### 5.3 Lanzar el simulador dentro de ese escritorio
 
 ⚠️ **Ojo con la carpeta:** el programa está en `SIMULADOR_FISICA_3D/`. Si
@@ -207,6 +223,7 @@ bash scripts/escritorio_codespace.sh --detener
 
 | Síntoma | Causa | Solución |
 |---|---|---|
+| «Directory listing for /» en el puerto 6080 | Se abrió la carpeta de noVNC sin página de inicio | Agrega `/vnc.html` a la URL (o `git pull` y repite el script) |
 | `can't open file '/workspaces/.../main.py'` | Está en la raíz del repositorio | `cd SIMULADOR_FISICA_3D` antes de `python main.py` (o use el `main.py` de la raíz) |
 | `No module named tkinter` | La imagen no trae Tk | `sudo apt-get install -y python3-tk` y repite |
 | `No se pudo abrir la ventana del simulador: no display name…` | No hay pantalla | Usa `--demo` o el escritorio virtual (sección 5) |

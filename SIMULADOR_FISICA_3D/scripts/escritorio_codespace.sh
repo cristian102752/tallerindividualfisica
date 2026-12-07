@@ -90,6 +90,43 @@ if [ ! -d "$WEB_NOVNC" ]; then
   exit 1
 fi
 
+# noVNC no incluye index.html: si se abre el puerto tal cual, el navegador
+# muestra un listado de archivos en vez del escritorio. Se prepara una carpeta
+# con enlaces a los archivos de noVNC y un index.html que salta a vnc.html
+# conectándose automáticamente.
+WEB_PROPIA="${WEB_PROPIA:-${HOME}/.cache/simulador_novnc}"
+
+preparar_pagina_inicio() {
+  mkdir -p "${WEB_PROPIA}" || return 1
+  for elemento in "${WEB_NOVNC}"/*; do
+    [ -e "${elemento}" ] || continue
+    nombre="$(basename "${elemento}")"
+    [ "${nombre}" = "index.html" ] && continue
+    ln -sfn "${elemento}" "${WEB_PROPIA}/${nombre}"
+  done
+  rm -f "${WEB_PROPIA}/index.html"
+  cat > "${WEB_PROPIA}/index.html" <<'HTML'
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Escritorio del simulador</title>
+  <meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=1&amp;resize=scale">
+</head>
+<body style="font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:2rem">
+  <p>Abriendo el escritorio del simulador…</p>
+  <p>Si no se abre automáticamente, pulse
+     <a style="color:#58a6ff" href="vnc.html?autoconnect=1&amp;resize=scale">aquí</a>.</p>
+</body>
+</html>
+HTML
+}
+
+if ! preparar_pagina_inicio; then
+  info "No se pudo crear la página de inicio; se usará la carpeta de noVNC."
+  WEB_PROPIA="${WEB_NOVNC}"
+fi
+
 # ---------------------------------------------------------------------------
 # 2. Pantalla virtual (Xvfb)
 # ---------------------------------------------------------------------------
@@ -126,11 +163,9 @@ fi
 # ---------------------------------------------------------------------------
 # 4. noVNC en el navegador (websockify)
 # ---------------------------------------------------------------------------
-if pgrep -f "websockify.*${PUERTO_NOVNC}" >/dev/null 2>&1; then
-  ok "noVNC ya está activo en el puerto ${PUERTO_NOVNC}."
-else
+lanzar_noVNC() {
   info "Publicando el escritorio en el puerto ${PUERTO_NOVNC} (noVNC)…"
-  websockify --web="${WEB_NOVNC}" "${PUERTO_NOVNC}" "localhost:${PUERTO_VNC}" \
+  websockify --web="${WEB_PROPIA}" "${PUERTO_NOVNC}" "localhost:${PUERTO_VNC}" \
              >/tmp/websockify.log 2>&1 &
   sleep 1
   if ! pgrep -f "websockify.*${PUERTO_NOVNC}" >/dev/null 2>&1; then
@@ -138,11 +173,32 @@ else
     exit 1
   fi
   ok "Escritorio publicado."
+}
+
+if pgrep -f "websockify.*${PUERTO_NOVNC}" >/dev/null 2>&1; then
+  if pgrep -f "websockify.*--web=${WEB_PROPIA}" >/dev/null 2>&1; then
+    ok "noVNC ya está activo en el puerto ${PUERTO_NOVNC}."
+  else
+    info "Reiniciando noVNC para que el puerto abra el escritorio directamente…"
+    pkill -f "websockify.*${PUERTO_NOVNC}" 2>/dev/null || true
+    sleep 1
+    lanzar_noVNC
+  fi
+else
+  lanzar_noVNC
 fi
 
 # ---------------------------------------------------------------------------
 # 5. Instrucciones
 # ---------------------------------------------------------------------------
+# En Codespaces estas variables existen y permiten mostrar la URL exacta.
+URL_INFO="     La dirección será similar a:
+       https://<nombre-del-codespace>-${PUERTO_NOVNC}.app.github.dev"
+if [ -n "${CODESPACE_NAME:-}" ] && [ -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]; then
+  URL_INFO="     Dirección de este codespace:
+       https://${CODESPACE_NAME}-${PUERTO_NOVNC}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+fi
+
 cat <<FIN
 
 $(printf "${VERDE}")════════════════════════════════════════════════════════════════════$(printf "${NORMAL}")
@@ -152,8 +208,10 @@ $(printf "${VERDE}")════════════════════
   1) En VS Code (Codespaces) abra la pestaña "PORTS" / "PUERTOS".
   2) Busque el puerto ${PUERTO_NOVNC} y pulse "Open in Browser"
      (si le pide visibilidad, elija "Public" o mantenga la sesión iniciada).
-     La dirección será similar a:
-       https://<nombre-del-codespace>-${PUERTO_NOVNC}.app.github.dev
+${URL_INFO}
+     El puerto abre el escritorio directamente. Si en su lugar viera un
+     listado de archivos ("Directory listing for /"), agregue al final:
+       /vnc.html
 
   3) En esta misma terminal ejecute:
 
