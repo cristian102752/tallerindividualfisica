@@ -89,6 +89,15 @@ noVNC**, que publica el escritorio en un puerto web.
 > Luego abra el puerto **6080** en la pestaña *PORTS*. El script arranca el
 > escritorio y lanza el simulador con `--sin-3d` en la pantalla virtual.
 > Los pasos manuales son los de las secciones 5.1 a 5.3.
+>
+> Con **`--fondo`** la terminal queda libre (el simulador sigue abierto); al
+> final muestra el número de proceso para cerrarlo:
+>
+> ```bash
+> bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh --fondo
+> # …para cerrar la ventana después:
+> kill <PID>
+> ```
 
 ### 5.1 Iniciar el escritorio
 
@@ -144,6 +153,10 @@ python main.py --sin-3d     # 3) abrir el simulador
 La ventana del simulador aparece dentro de la pestaña de noVNC. Puedes usar el
 ratón y el teclado normalmente: cargar ejemplos, cambiar variables, simular,
 pausar, ver las gráficas y comparar experimentos.
+
+⚠️ **Mientras el simulador esté abierto, no pulses Ctrl+C en esa terminal**: la
+ventana se cierra. La terminal queda ocupada por el programa (es normal). Si
+prefieres que quede libre, usa `iniciar_codespace.sh --fondo`.
 
 > **Sugerencia:** si la ventana se ve pequeña, cambia el tamaño del navegador o
 > reinicia el escritorio con otra resolución:
