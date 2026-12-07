@@ -80,6 +80,16 @@ también aparecen las pruebas si activas pytest.)
 Tkinter necesita una pantalla. En Codespaces se simula con **Xvfb + x11vnc +
 noVNC**, que publica el escritorio en un puerto web.
 
+> **Ruta rápida (todo en un comando):**
+>
+> ```bash
+> bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh
+> ```
+>
+> Luego abra el puerto **6080** en la pestaña *PORTS*. El script arranca el
+> escritorio y lanza el simulador con `--sin-3d` en la pantalla virtual.
+> Los pasos manuales son los de las secciones 5.1 a 5.3.
+
 ### 5.1 Iniciar el escritorio
 
 ```bash
@@ -99,12 +109,21 @@ virtual y muestra las instrucciones.
 
 ### 5.3 Lanzar el simulador dentro de ese escritorio
 
+⚠️ **Ojo con la carpeta:** el programa está en `SIMULADOR_FISICA_3D/`. Si
+ejecuta `python main.py` desde la raíz del repositorio, Python responde
+`can't open file '/workspaces/.../main.py'`.
+
 En la misma terminal:
 
 ```bash
-export DISPLAY=:1
-python main.py --sin-3d
+cd SIMULADOR_FISICA_3D      # 1) entrar a la carpeta del proyecto
+export DISPLAY=:1           # 2) usar la pantalla virtual
+python main.py --sin-3d     # 3) abrir el simulador
 ```
+
+> También puede ejecutar `python main.py --sin-3d` desde la raíz del
+> repositorio: el `main.py` de la raíz es un lanzador que reenvía al programa
+> real (funciona con `--demo`, `--sin-3d` y `-h`).
 
 La ventana del simulador aparece dentro de la pestaña de noVNC. Puedes usar el
 ratón y el teclado normalmente: cargar ejemplos, cambiar variables, simular,
@@ -175,6 +194,9 @@ bash scripts/escritorio_codespace.sh
 export DISPLAY=:1
 python main.py --sin-3d
 
+# …o todo de una vez desde la raíz del repositorio:
+bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh
+
 # Detener el escritorio
 bash scripts/escritorio_codespace.sh --detener
 ```
@@ -185,6 +207,7 @@ bash scripts/escritorio_codespace.sh --detener
 
 | Síntoma | Causa | Solución |
 |---|---|---|
+| `can't open file '/workspaces/.../main.py'` | Está en la raíz del repositorio | `cd SIMULADOR_FISICA_3D` antes de `python main.py` (o use el `main.py` de la raíz) |
 | `No module named tkinter` | La imagen no trae Tk | `sudo apt-get install -y python3-tk` y repite |
 | `No se pudo abrir la ventana del simulador: no display name…` | No hay pantalla | Usa `--demo` o el escritorio virtual (sección 5) |
 | El puerto 6080 no aparece | El script no se ejecutó bien | Revisa `/tmp/xvfb.log`, `/tmp/x11vnc.log`, `/tmp/websockify.log` |

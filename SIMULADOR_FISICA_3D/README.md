@@ -172,10 +172,17 @@ pip install -r requirements.txt      # el devcontainer ya lo hace al crear el co
 python main.py --demo               # resultados + imágenes en salidas/
 python -m pytest pruebas -q         # 51 pruebas
 
+# Opción rápida: escritorio virtual (puerto 6080) + simulador en un solo paso
+bash scripts/iniciar_codespace.sh
+
+# …o paso a paso
 bash scripts/escritorio_codespace.sh   # escritorio virtual en el puerto 6080
 export DISPLAY=:1
 python main.py --sin-3d                # interfaz completa dentro del navegador
 ```
+
+> El programa está en `SIMULADOR_FISICA_3D/`. Desde la raíz del repositorio
+> también funciona `python main.py` (lanzador que reenvía al programa real).
 
 > La **escena 3D de VPython** necesita un navegador con acceso a `localhost` del
 > equipo donde corre Python; en Codespaces el contenedor no tiene navegador, por

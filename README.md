@@ -28,10 +28,11 @@ la terminal:
 ```bash
 cd SIMULADOR_FISICA_3D
 python main.py --demo          # resultados y gráficas PNG
-bash scripts/escritorio_codespace.sh   # escritorio en el navegador (puerto 6080)
-export DISPLAY=:1
-python main.py --sin-3d
+bash scripts/iniciar_codespace.sh      # escritorio en el navegador (puerto 6080) + simulador
 ```
+
+También se puede lanzar desde la raíz del repositorio: `python main.py --demo`
+(ese `main.py` reenvía al programa de `SIMULADOR_FISICA_3D/`).
 
 Guía paso a paso: [`SIMULADOR_FISICA_3D/documentacion/CODESPACES.md`](SIMULADOR_FISICA_3D/documentacion/CODESPACES.md).
 La escena 3D de VPython requiere un navegador con acceso a localhost: conviene

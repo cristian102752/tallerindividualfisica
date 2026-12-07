@@ -11,18 +11,22 @@
       ],
       "settings": {
         "python.testing.pytestEnabled": true,
-        "python.testing.pytestArgs": ["pruebas"],
+        "python.testing.pytestArgs": [
+          "pruebas"
+        ],
         "python.testing.cwd": "${containerWorkspaceFolder}/SIMULADOR_FISICA_3D",
         "files.encoding": "utf8"
       }
     }
   },
-  "forwardPorts": [6080],
+  "forwardPorts": [
+    6080
+  ],
   "portsAttributes": {
     "6080": {
       "label": "Escritorio remoto (noVNC)",
       "onAutoForward": "notify"
     }
   },
-  "postAttachCommand": "echo 'Simulador listo. Prueba: cd SIMULADOR_FISICA_3D && python main.py --demo'"
+  "postAttachCommand": "echo 'Simulador listo · demo: cd SIMULADOR_FISICA_3D && python main.py --demo · escritorio: bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh (puerto 6080)'"
 }
