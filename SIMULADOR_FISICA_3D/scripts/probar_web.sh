@@ -17,6 +17,9 @@ PRUEBAS="${PROYECTO}/web/pruebas"
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js no está instalado; las pruebas de la versión web son opcionales."
   echo "El simulador (web/index.html) funciona igual en el navegador."
+  echo
+  echo "Si quiere ejecutarlas, instale Node con:"
+  echo "    sudo apt-get update && sudo apt-get install -y nodejs"
   exit 0
 fi
 
