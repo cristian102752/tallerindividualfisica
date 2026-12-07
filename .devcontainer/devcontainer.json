@@ -1,0 +1,32 @@
+{
+  "name": "Simulador 3D de Física (SENA · ADSO)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install --disable-pip-version-check -r SIMULADOR_FISICA_3D/requirements.txt pytest",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy"
+      ],
+      "settings": {
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": [
+          "pruebas"
+        ],
+        "python.testing.cwd": "${containerWorkspaceFolder}/SIMULADOR_FISICA_3D",
+        "files.encoding": "utf8"
+      }
+    }
+  },
+  "forwardPorts": [
+    6080
+  ],
+  "portsAttributes": {
+    "6080": {
+      "label": "Escritorio remoto (noVNC)",
+      "onAutoForward": "notify"
+    }
+  },
+  "postAttachCommand": "echo 'Simulador listo · demo: cd SIMULADOR_FISICA_3D && python main.py --demo · escritorio: bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh (puerto 6080)'"
+}

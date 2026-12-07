@@ -1,0 +1,12 @@
+# Dependencias del SIMULADOR 3D DE FÍSICA (SENA · ADSO)
+# Instalación:  pip install -r requirements.txt
+#
+# Python recomendado: 3.10 - 3.12 (probado en 3.11)
+# Tkinter viene incluido con el instalador oficial de Python para Windows.
+
+numpy>=1.24,<3.0          # cálculo vectorial de las trayectorias
+matplotlib>=3.7,<4.0      # gráficas físicas y gráficas en tiempo real
+vpython>=7.6.4            # escena 3D animada (se muestra en el navegador)
+
+# Opcional: sólo si desea ejecutar las pruebas automáticas
+# pytest>=7.4
