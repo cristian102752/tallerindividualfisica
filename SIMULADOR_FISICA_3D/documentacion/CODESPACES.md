@@ -158,6 +158,16 @@ pausar, ver las gráficas y comparar experimentos.
 ventana se cierra. La terminal queda ocupada por el programa (es normal). Si
 prefieres que quede libre, usa `iniciar_codespace.sh --fondo`.
 
+### 5.4 Comprobar que todo está en marcha
+
+```bash
+bash SIMULADOR_FISICA_3D/scripts/estado_escritorio.sh
+```
+
+Muestra en una sola pantalla si están activos Xvfb, x11vnc, noVNC y el
+simulador, si `vnc.html` responde (HTTP 200) y la **dirección exacta** para
+abrir el escritorio en el navegador.
+
 > **Sugerencia:** si la ventana se ve pequeña, cambia el tamaño del navegador o
 > reinicia el escritorio con otra resolución:
 > `GEOMETRIA=1920x1080x24 bash scripts/escritorio_codespace.sh --detener` y
@@ -224,7 +234,10 @@ export DISPLAY=:1
 python main.py --sin-3d
 
 # …o todo de una vez desde la raíz del repositorio:
-bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh
+bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh --fondo
+
+# Comprobar el estado del escritorio y ver la dirección exacta:
+bash SIMULADOR_FISICA_3D/scripts/estado_escritorio.sh
 
 # Detener el escritorio
 bash scripts/escritorio_codespace.sh --detener
