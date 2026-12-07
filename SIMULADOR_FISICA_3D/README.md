@@ -121,6 +121,22 @@ pip install -r requirements.txt
 Hay tres formas de usar el programa. Todas se pueden lanzar desde la terminal o
 con **F5** en Visual Studio Code (hay configuraciones listas en `.vscode/launch.json`).
 
+### 5.0 Versión web (la forma más fácil)
+
+No requiere instalar Python ni librerías: **`web/index.html` contiene todo**
+(motor físico, escena, panel de resultados, gráficas, historial y comparación).
+
+- **Doble clic** en `SIMULADOR_FISICA_3D/web/index.html`, o
+- servirla en el navegador (recomendado en Codespaces):
+
+```bash
+bash scripts/servir_web.sh          # http://localhost:8000
+```
+
+En GitHub Codespaces, abra el puerto **8000** en la pestaña *PORTS*. La escena
+web es una representación en perspectiva dibujada en un canvas (se puede girar
+arrastrando el ratón), por lo que funciona sin restricciones de red.
+
 ### 5.1 Interfaz completa (modo normal)
 
 ```bat
@@ -207,8 +223,14 @@ SIMULADOR_FISICA_3D/
 ├── requirements.txt        Dependencias
 ├── README.md               Este documento
 │
+├── web/
+│   └── index.html          Versión web completa (un solo archivo, sin instalación)
+│
 ├── scripts/
-│   └── escritorio_codespace.sh  Escritorio virtual (Xvfb + noVNC) para Codespaces
+│   ├── servir_web.sh               Publica web/index.html con python -m http.server
+│   ├── escritorio_codespace.sh     Escritorio virtual (Xvfb + noVNC) para Codespaces
+│   ├── iniciar_codespace.sh        Escritorio + simulador de escritorio en un paso
+│   └── estado_escritorio.sh        Diagnóstico del escritorio virtual
 │
 ├── pruebas/                Pruebas automáticas (pytest)
 │   ├── conftest.py
@@ -234,6 +256,7 @@ SIMULADOR_FISICA_3D/
 | `interfaz.py` | Organizar controles, botones, panel de resultados, historial, animación | Concentra la interacción del usuario y no contiene fórmulas físicas |
 | `experimentos.py` | Guardar, cargar, exportar y comparar experimentos | Persistencia independiente de la interfaz |
 | `main.py` | Arrancar la aplicación y ofrecer el modo demostración | Un único punto de entrada, fácil de ejecutar en VS Code |
+| `web/index.html` | La misma simulación en el navegador: motor físico en JavaScript, escena, panel, gráficas, historial y comparación | Un solo archivo sin dependencias: se abre con doble clic, en Codespaces o en cualquier navegador |
 
 ### Flujo de datos
 

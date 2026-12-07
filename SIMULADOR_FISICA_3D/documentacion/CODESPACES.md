@@ -181,6 +181,22 @@ bash scripts/escritorio_codespace.sh --detener
 
 ---
 
+## 5.5 Opción D (la más simple): versión web
+
+`web/index.html` es la misma simulación escrita en un solo archivo HTML:
+motor de cálculo, escena, panel, gráficas, historial y comparación. No necesita
+pantalla virtual, ni VPython, ni instalar nada.
+
+```bash
+bash SIMULADOR_FISICA_3D/scripts/servir_web.sh
+```
+
+Abra el puerto **8000** en la pestaña *PORTS* (o la dirección que imprime el
+script). Puede girar la escena arrastrando el ratón y usar todo sin VNC.
+
+> Si prefiere descargar el archivo: clic derecho en `web/index.html` →
+> *Download…* y ábralo con doble clic en su computador.
+
 ## 6. ¿Y la escena 3D?
 
 VPython no dibuja en Python: crea un pequeño servidor web en el contenedor y el
@@ -236,6 +252,9 @@ python main.py --sin-3d
 # …o todo de una vez desde la raíz del repositorio:
 bash SIMULADOR_FISICA_3D/scripts/iniciar_codespace.sh --fondo
 
+# Versión web (un solo archivo, sin VNC):
+bash SIMULADOR_FISICA_3D/scripts/servir_web.sh
+
 # Comprobar el estado del escritorio y ver la dirección exacta:
 bash SIMULADOR_FISICA_3D/scripts/estado_escritorio.sh
 
@@ -254,6 +273,7 @@ bash scripts/escritorio_codespace.sh --detener
 | `No module named tkinter` | La imagen no trae Tk | `sudo apt-get install -y python3-tk` y repite |
 | `No se pudo abrir la ventana del simulador: no display name…` | No hay pantalla | Usa `--demo` o el escritorio virtual (sección 5) |
 | El mensaje dice «Pantalla virtual detectada: :1» | El escritorio sí está activo, falta exportar `DISPLAY` | `export DISPLAY=:1` en esa misma terminal y repite `python main.py --sin-3d` |
+| No quiero montar VNC | VNC solo hace falta para la ventana Tkinter | Use la versión web: `bash scripts/servir_web.sh` y abra el puerto 8000 |
 | El puerto 6080 no aparece | El script no se ejecutó bien | Revisa `/tmp/xvfb.log`, `/tmp/x11vnc.log`, `/tmp/websockify.log` |
 | La ventana se ve borrosa o cortada | Resolución del escritorio virtual | Ejecuta `GEOMETRIA=1920x1080x24 bash scripts/escritorio_codespace.sh` |
 | El codespace se suspende | Inactividad | Vuelve a abrirlo desde github.com/codespaces; los archivos se conservan |

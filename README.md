@@ -25,6 +25,13 @@ En Linux/macOS: `source .venv/bin/activate` y `python3 main.py`.
 abre el repositorio → *Code* → *Codespaces* (elige la rama del Pull Request) y en
 la terminal:
 
+**Sin instalar nada:** abra `SIMULADOR_FISICA_3D/web/index.html` (o
+`bash SIMULADOR_FISICA_3D/scripts/servir_web.sh` y visite el puerto 8000). Es la
+misma simulación —motor físico, escena, panel, gráficas, historial y
+comparación— en un único archivo HTML.
+
+Con Python:
+
 ```bash
 cd SIMULADOR_FISICA_3D
 python main.py --demo          # resultados y gráficas PNG
