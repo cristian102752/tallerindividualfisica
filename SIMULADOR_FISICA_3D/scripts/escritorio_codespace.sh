@@ -17,6 +17,17 @@
 # =============================================================================
 set -uo pipefail
 
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROYECTO="$(cd "${AQUI}/.." && pwd)"
+
+# Ruta de un archivo tal como se escribe desde la carpeta actual, para que las
+# instrucciones funcionen tanto desde la raíz del repositorio como desde
+# SIMULADOR_FISICA_3D/.
+rel() {
+  python3 -c 'import os,sys; print(os.path.relpath(sys.argv[1], os.getcwd()).replace(os.sep, "/"))' "$1" 2>/dev/null \
+    || printf '%s' "$1"
+}
+
 PUERTO_NOVNC="${PUERTO_NOVNC:-6080}"
 PUERTO_VNC="${PUERTO_VNC:-5900}"
 PANTALLA="${PANTALLA:-:1}"
@@ -144,10 +155,10 @@ $(printf "${VERDE}")════════════════════
      La dirección será similar a:
        https://<nombre-del-codespace>-${PUERTO_NOVNC}.app.github.dev
 
-  3) En esta terminal (dentro de SIMULADOR_FISICA_3D) ejecute:
+  3) En esta misma terminal ejecute:
 
        export DISPLAY=${PANTALLA}
-       python main.py --sin-3d
+       python $(rel "${PROYECTO}/main.py") --sin-3d
 
      La ventana del simulador aparecerá dentro del escritorio del navegador.
 
@@ -156,6 +167,6 @@ $(printf "${VERDE}")════════════════════
   Los cálculos, el panel de resultados y todas las gráficas funcionan igual.
 
   Para detener el escritorio virtual:
-       bash scripts/escritorio_codespace.sh --detener
+       bash $(rel "${AQUI}/escritorio_codespace.sh") --detener
 
 FIN

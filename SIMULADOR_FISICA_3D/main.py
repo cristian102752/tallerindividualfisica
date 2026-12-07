@@ -31,6 +31,19 @@ VERSION = "1.0.0"
 TITULO = "Simulador 3D de Física · Movimiento y Caída Libre"
 
 
+def _ruta_desde_aqui(destino: Path) -> str:
+    """Devuelve `destino` como ruta ejecutable desde la carpeta actual.
+
+    Sirve para que los mensajes de ayuda muestren comandos que funcionan
+    tanto si el usuario está en la raíz del repositorio como dentro de
+    SIMULADOR_FISICA_3D/.
+    """
+    try:
+        relativa = os.path.relpath(destino, Path.cwd())
+    except ValueError:  # unidades distintas (Windows): usar la ruta absoluta
+        relativa = str(destino)
+    return relativa.replace(os.sep, "/")
+
 # ---------------------------------------------------------------------------
 # Utilidades
 # ---------------------------------------------------------------------------
@@ -205,7 +218,7 @@ def ejecutar_interfaz(preferir_3d: bool = True) -> int:
         print("  No se encontró Tkinter en este equipo.")
         print("  · Windows/macOS: reinstale Python desde python.org (incluye Tkinter).")
         print("  · Linux/Debian:  sudo apt install python3-tk")
-        print("  · Mientras tanto puede usar:  python main.py --demo")
+        print(f"  · Mientras tanto puede usar:  python {_ruta_desde_aqui(RAIZ / 'main.py')} --demo")
         print(_linea())
         return 1
 
@@ -217,16 +230,20 @@ def ejecutar_interfaz(preferir_3d: bool = True) -> int:
         print(f"  {error}")
         print("")
         print("  Si está en GitHub Codespaces o en un servidor Linux sin escritorio,")
-        print("  la ventana Tkinter necesita una pantalla. Tiene dos opciones:")
+        print("  la ventana Tkinter necesita una pantalla. Tiene dos caminos:")
         print("")
         print("    1) Ver solo los resultados y las gráficas (no necesita pantalla):")
-        print("         python main.py --demo")
+        print(f"         python {_ruta_desde_aqui(RAIZ / 'main.py')} --demo")
         print("")
         print("    2) Abrir el escritorio virtual en el navegador y luego la interfaz:")
-        print("         bash scripts/escritorio_codespace.sh")
+        print(f"         bash {_ruta_desde_aqui(RAIZ / 'scripts' / 'escritorio_codespace.sh')}")
         print("         export DISPLAY=:1")
-        print("         python main.py --sin-3d")
+        print(f"         python {_ruta_desde_aqui(RAIZ / 'main.py')} --sin-3d")
         print("")
+        print("       O todo de una vez (arranca el escritorio y la interfaz):")
+        print(f"         bash {_ruta_desde_aqui(RAIZ / 'scripts' / 'iniciar_codespace.sh')}")
+        print("")
+        print("  Recuerde abrir el puerto 6080 en la pestaña PORTS del editor.")
         print("  La escena 3D de VPython requiere un navegador con acceso a")
         print("  localhost; conviene ejecutarla en su computador (Windows).")
         print(_linea())
