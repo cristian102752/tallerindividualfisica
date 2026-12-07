@@ -7,7 +7,7 @@ const vm = require('vm');
 const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
 const motor = html.split('/* MOTOR-INICIO */')[1].split('/* MOTOR-FIN */')[0];
 const ctx = vm.createContext({ Math, Number, Object });
-vm.runInContext(motor + '\n;globalThis.M = {validarParametros, crearSimulacion, muestraEn, estadoEn};', ctx);
+vm.runInContext(motor + '\n;globalThis.M = {validarParametros, crearSimulacion, muestraEn, estadoEn, muestraDeSim, velocidadLimite};', ctx);
 const M = ctx.M;
 
 let fallos = 0, total = 0;
@@ -95,6 +95,38 @@ es('estado altura 0', M.estadoEn(s, 0).texto.indexOf('altura inicial') >= 0);
 s = M.crearSimulacion(base({ tiempo: 0.5 }));
 es('tiempo menor que el vuelo', !s.hayImpacto && s.tFinal === 0.5, 'tFinal=' + s.tFinal);
 es('estado en el aire', M.estadoEn(s, 0.25).texto === 'En el aire');
+
+console.log('\n== Caída con resistencia del aire: pesado vs ligero ==');
+const kAire = 0.5 * 1.225 * 0.47 * Math.PI * Math.pow(0.30 / 2, 2);   // esfera de 0,30 m
+const caida = (masa) => M.crearSimulacion({
+  masa: masa, v0: 0, aConfig: 0, fuerza: 0, gravedad: 9.81, tiempo: 20, altura: 10, arrastre: kAire,
+});
+const ligero = caida(0.05);
+const pesado = caida(10);
+
+es('usa integración numérica', ligero.numerica === true && pesado.numerica === true);
+es('el ligero tarda más que el pesado', ligero.tFinal > pesado.tFinal + 0.5,
+   ligero.tFinal.toFixed(3) + ' vs ' + pesado.tFinal.toFixed(3));
+cerca('tiempo de caída del ligero (0,05 kg)', ligero.tFinal, 2.3837, 0.01);
+cerca('tiempo de caída del pesado (10 kg)', pesado.tFinal, 1.4327, 0.01);
+cerca('el pesado casi igual que en el vacío', pesado.tFinal, 1.42784, 0.02);
+cerca('velocidad límite del ligero', M.velocidadLimite(0.05, 9.81, kAire), 4.91, 0.02);
+cerca('velocidad límite del pesado', M.velocidadLimite(10, 9.81, kAire), 69.43, 0.1);
+es('ninguna muestra bajo el suelo', ligero.puntos.every((q) => q.y >= 0) &&
+   pesado.puntos.every((q) => q.y >= 0));
+
+const sinAire = M.crearSimulacion({ masa: 2, v0: 3, aConfig: 0, fuerza: 4, gravedad: 9.81,
+                                    tiempo: 5, altura: 10, arrastre: 0 });
+es('arrastre 0 sigue siendo analítico', sinAire.numerica === false &&
+   Math.abs(sinAire.tFinal - 1.427843) < 1e-6, String(sinAire.tFinal));
+
+// En una caída muy larga la rapidez final debe coincidir con √(mg/k)
+const largo = M.crearSimulacion({ masa: 0.5, v0: 0, aConfig: 0, fuerza: 0, gravedad: 9.81,
+                                  tiempo: 40, altura: 2000, arrastre: kAire });
+cerca('alcanza la velocidad límite', largo.ultimo.v, M.velocidadLimite(0.5, 9.81, kAire), 0.05);
+// A mitad de tiempo ha caído menos de 5 m: el aire la frena (en el vacío serían 5 m)
+cerca('a mitad de vuelo va más atrasada que en el vacío',
+      M.muestraDeSim(ligero, ligero.tFinal / 2).y, 5.83, 0.05);
 
 console.log('\nRESULTADO: ' + (total - fallos) + '/' + total + ' comprobaciones correctas');
 process.exit(fallos ? 1 : 0);

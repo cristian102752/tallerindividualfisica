@@ -137,6 +137,14 @@ En GitHub Codespaces, abra el puerto **8000** en la pestaña *PORTS*. La escena
 web es una representación en perspectiva dibujada en un canvas (se puede girar
 arrastrando el ratón), por lo que funciona sin restricciones de red.
 
+Además de la simulación completa, la página incluye una sección de
+**caída comparada (objeto pesado vs objeto ligero)**: los dos objetos tienen el
+mismo tamaño y solo cambia la masa, con y sin resistencia del aire. En el vacío
+ambos tardan lo mismo; con aire el liviano alcanza menor velocidad límite
+(`v_lim = √(mg/k)`) y llega después. Esa parte se integra numéricamente
+(Runge–Kutta 4) y se explica dentro de la propia página, en la sección de
+fórmulas.
+
 ### 5.1 Interfaz completa (modo normal)
 
 ```bat

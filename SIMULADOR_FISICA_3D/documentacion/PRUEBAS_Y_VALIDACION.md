@@ -263,8 +263,24 @@ bash scripts/probar_web.sh
 
 | Archivo | Qué comprueba | Resultado |
 |---|---|---|
-| `web/pruebas/motor.test.js` | Física del HTML contra los mismos números del modo `--demo`: aₓ = 2,0 y 0,4 m/s², t = 1,4278 s, x = 6,3223 m, \|v\| = 15,1819 m/s, Ec = 230,49 J, caída libre desde 20 m (19,8091 m/s), instante t = 1 s (x = 4,000 m, y = 5,095 m, vₓ = 5,000 m/s, v_y = −9,81 m/s), validaciones (masa 0, gravedad 0, tiempo 0, altura negativa) y casos límite (altura 0, tiempo menor que la caída, el cuerpo no atraviesa el suelo) | **37/37** |
-| `web/pruebas/dom.test.js` | Interfaz completa con un DOM simulado: carga del script, panel de resultados, avance de la animación hasta el impacto, pausa/reanudación, reinicio, limpiar trayectoria, registro en el historial (8 columnas), comparación 2 kg vs 10 kg, presets, validación con mensajes de error y exportación CSV | **40/40** |
+| `web/pruebas/motor.test.js` | Física del HTML contra los mismos números del modo `--demo`: aₓ = 2,0 y 0,4 m/s², t = 1,4278 s, x = 6,3223 m, \|v\| = 15,1819 m/s, Ec = 230,49 J, caída libre desde 20 m (19,8091 m/s), instante t = 1 s (x = 4,000 m, y = 5,095 m, vₓ = 5,000 m/s, v_y = −9,81 m/s), validaciones (masa 0, gravedad 0, tiempo 0, altura negativa), casos límite (altura 0, tiempo menor que la caída, el cuerpo no atraviesa el suelo) y la caída con arrastre (pesado vs ligero) | **55/55** |
+| `web/pruebas/dom.test.js` | Interfaz completa con un DOM simulado: carga del script, panel de resultados, avance de la animación hasta el impacto, pausa/reanudación, reinicio, limpiar trayectoria, registro en el historial (8 columnas), comparación 2 kg vs 10 kg, caída comparada pesado/ligero con su animación y validaciones, presets, errores y exportación CSV | **48/48** |
+
+La versión web también comprueba la **caída con resistencia del aire**
+(sección «pesado vs ligero»). Con una esfera de 0,30 m de diámetro
+(k = ½·ρ·Cd·A = 0,020349 kg/m, aire ρ = 1,225 kg/m³, Cd = 0,47):
+
+| Magnitud | 0,05 kg (ligero) | 10 kg (pesado) |
+|---|---|---|
+| Velocidad límite √(mg/k) | 4,91 m/s | 69,43 m/s |
+| Tiempo de caída desde 10 m | 2,3837 s | 1,4327 s |
+| Rapidez de impacto | 4,909 m/s | 13,866 m/s |
+| Energía cinética al llegar | 0,602 J | 961,31 J |
+
+En el vacío los dos tardan **1,4278 s**: la diferencia se debe únicamente al
+aire. Además se verifica que, con un arrastre de 0, el resultado coincide con el
+analítico hasta la sexta cifra, que ninguna muestra baja de y = 0 y que en una
+caída larga (2000 m) la rapidez final coincide con √(mg/k).
 
 Si Node.js no está instalado, el script lo indica y termina sin error: las
 pruebas de la versión web son un extra, el simulador funciona igual abriendo el

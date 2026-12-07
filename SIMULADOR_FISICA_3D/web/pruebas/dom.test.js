@@ -51,7 +51,9 @@ const elementos = new Map();
 ids.forEach((id) => elementos.set(id, crearElemento(id)));
 ['r-t', 'r-x', 'r-y', 'r-vx', 'r-vy', 'r-v', 'r-ax', 'r-g', 'r-f', 'r-ec', 'r-estado', 'r-detalle',
  'ritmo-valor', 'filas-historial', 'comparacion', 'nota-historial', 'escena',
- 'g-xt', 'g-ht', 'g-vxt', 'g-vyt', 'g-at'].forEach((id) => {
+ 'g-xt', 'g-ht', 'g-vxt', 'g-vyt', 'g-at',
+ 'escena-caida', 'caida-datos', 'btn-caida', 'error-caida', 'c-detalle',
+ 'c-ligera', 'c-pesada', 'c-diametro', 'c-cd', 'c-rho'].forEach((id) => {
   if (!elementos.has(id)) throw new Error('Falta el id en el HTML: ' + id);
 });
 
@@ -164,6 +166,52 @@ const axs = E.historial.slice(-2).map((h) => h.ax);
 es('aceleraciones 2 y 0,4', Math.abs(axs[0] - 2) < 1e-9 && Math.abs(axs[1] - 0.4) < 1e-9, JSON.stringify(axs));
 es('comparación visible', elementos.get('comparacion').classList.contains('visible'));
 es('la comparación menciona aceleración', htmlDe('comparacion').includes('aceleración'));
+
+console.log('\n== Caída comparada: pesado vs ligero ==');
+elementos.get('c-ligera').value = '0.05';
+elementos.get('c-pesada').value = '10';
+elementos.get('c-diametro').value = '0.30';
+elementos.get('c-cd').value = '0.47';
+elementos.get('c-rho').value = '1.225';
+elementos.get('altura').value = '10';
+elementos.get('tiempo').value = '20';
+elementos.get('tiempo').dispatch('input');
+const nAntes = E.historial.length;
+elementos.get('btn-caida').dispatch('click');
+const caida = vm.runInContext('C', contexto);
+es('hay dos simulaciones de caída', !!caida.ligero && !!caida.pesado);
+es('se añaden al historial', E.historial.length === nAntes + 2, 'n=' + E.historial.length);
+es('las dos filas quedan seleccionadas', E.seleccion.length === 2, JSON.stringify(E.seleccion));
+es('el ligero tarda más', caida.ligero.tFinal > caida.pesado.tFinal + 0.5,
+   caida.ligero.tFinal.toFixed(2) + ' vs ' + caida.pesado.tFinal.toFixed(2));
+const datos = htmlDe('caida-datos');
+es('la tabla muestra las dos masas', datos.includes('0,05') && datos.includes('10,00'), datos.slice(0, 100));
+es('la tabla trae la velocidad límite', datos.includes('Velocidad límite'));
+es('menciona que el pesado llega antes', datos.includes('antes') || datos.includes('Cayendo'), datos.slice(-160));
+es('la animación se activa', caida.activa === true || caida.t > 0);
+for (let i = 0; i < 200; i++) { ts += 16; contexto.bucle(ts); }
+es('la animación termina', caida.activa === false);
+es('el tiempo de la caída llega al final', Math.abs(caida.t - caida.fin) < 1e-9,
+   caida.t + ' vs ' + caida.fin);
+es('el resumen final explica la diferencia', htmlDe('caida-datos').includes('llega'),
+   htmlDe('caida-datos').slice(-200));
+
+console.log('\n== Validación de la caída comparada ==');
+elementos.get('c-ligera').value = '0';
+elementos.get('btn-caida').dispatch('click');
+es('masa ligera 0 rechazada', htmlDe('error-caida').includes('ligero') || txt('error-caida').includes('ligero'),
+   htmlDe('error-caida') + txt('error-caida'));
+elementos.get('c-ligera').value = '0.05';
+elementos.get('c-pesada').value = '0.01';
+elementos.get('btn-caida').dispatch('click');
+es('pesada menor que ligera rechazada', htmlDe('error-caida').includes('mayor'), htmlDe('error-caida'));
+elementos.get('c-pesada').value = '10';
+elementos.get('c-diametro').value = '0';
+elementos.get('btn-caida').dispatch('click');
+es('diámetro 0 rechazado', htmlDe('error-caida').includes('diámetro'), htmlDe('error-caida'));
+elementos.get('c-diametro').value = '0.30';
+elementos.get('btn-caida').dispatch('click');
+es('vuelve a comparar sin error', !htmlDe('error-caida').includes('diámetro'));
 
 console.log('\n== Presets y validación ==');
 presets.find((b) => b.dataset.preset === 'libre').dispatch('click');

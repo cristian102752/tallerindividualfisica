@@ -119,6 +119,28 @@
   .barra{height:7px; border-radius:4px; background:#1d2a37; overflow:hidden; margin:3px 0 8px}
   .barra i{display:block; height:100%; border-radius:4px}
   .nota{color:var(--suave); font-size:11.5px; margin-top:8px}
+  /* ---------- caída comparada ---------- */
+  .caida{display:grid; grid-template-columns:290px minmax(280px,1fr) 300px; gap:14px; align-items:start}
+  @media (max-width:1180px){ .caida{grid-template-columns:1fr} }
+  .campos-caida{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .campos-caida label{display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--suave)}
+  .campos-caida input{
+    background:var(--tarjeta2); border:1px solid var(--borde); color:var(--texto);
+    border-radius:7px; padding:5px 7px; font-size:12.5px; font-family:inherit; width:100%;
+  }
+  .campos-caida input:focus{outline:none; border-color:var(--acento)}
+  .caida-escena{background:var(--tarjeta2); border:1px solid var(--borde); border-radius:10px; padding:8px}
+  #escena-caida{width:100%; height:316px; display:block; border-radius:8px}
+  .caida-datos{background:var(--tarjeta2); border:1px solid var(--borde); border-radius:10px; padding:10px}
+  .caida-datos table{min-width:0}
+  .caida-datos thead th{font-size:10px; padding:5px 5px}
+  .caida-datos tbody td{padding:5px 5px; font-size:12px}
+  .caida-datos tbody td:first-child{text-align:left; color:var(--suave)}
+  .resumen-caida{
+    margin-top:10px; font-size:12px; color:#cfe3f1; background:rgba(53,208,186,.09);
+    border:1px solid rgba(53,208,186,.3); border-radius:8px; padding:8px 10px;
+  }
+  .resumen-caida b{color:#9fe8dd}
   /* ---------- documentación ---------- */
   details.tarjeta summary{cursor:pointer; font-size:13px; font-weight:600; color:#cfe3f1; list-style:none}
   details.tarjeta summary::-webkit-details-marker{display:none}
@@ -249,9 +271,45 @@
     </section>
   </div>
 
+  <!-- ========== Caída comparada ========== -->
+  <section class="tarjeta">
+    <h2>3 · Caída comparada: objeto pesado vs objeto ligero</h2>
+    <div class="caida">
+      <div>
+        <p class="nota" style="margin-top:0">
+          Sin aire, todos los cuerpos caen igual (Galileo). La diferencia aparece por la
+          <b>resistencia del aire</b>: frena más al cuerpo liviano porque tiene menos inercia.
+          Aquí los dos objetos tienen <b>el mismo tamaño y forma</b>; solo cambia la masa.
+        </p>
+        <div class="campos-caida">
+          <label>Masa ligera (kg)<input id="c-ligera" type="text" inputmode="decimal" value="0.05"></label>
+          <label>Masa pesada (kg)<input id="c-pesada" type="text" inputmode="decimal" value="10"></label>
+          <label>Diámetro (m)<input id="c-diametro" type="text" inputmode="decimal" value="0.30"></label>
+          <label>Coef. arrastre Cd<input id="c-cd" type="text" inputmode="decimal" value="0.47"></label>
+          <label>Densidad del aire (kg/m³)<input id="c-rho" type="text" inputmode="decimal" value="1.225"></label>
+        </div>
+        <button id="btn-caida" class="principal ancho" style="width:100%; margin-top:10px">
+          ▼ Comparar la caída de ambos
+        </button>
+        <span class="error" id="error-caida"></span>
+        <p class="nota" id="c-detalle">Usa la altura inicial, la gravedad y el tiempo del panel de la izquierda.</p>
+      </div>
+
+      <div class="caida-escena">
+        <canvas id="escena-caida"></canvas>
+      </div>
+
+      <div class="caida-datos" id="caida-datos">
+        <p class="nota" style="margin:0">
+          Pulse <b>«Comparar la caída de ambos»</b> para ver la animación y los resultados.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- ========== Gráficas ========== -->
   <section class="tarjeta">
-    <h2>3 · Gráficas de la simulación</h2>
+    <h2>4 · Gráficas de la simulación</h2>
     <div class="graficas">
       <div class="grafica"><canvas id="g-xt"></canvas></div>
       <div class="grafica"><canvas id="g-ht"></canvas></div>
@@ -263,7 +321,7 @@
 
   <!-- ========== Historial ========== -->
   <section class="tarjeta">
-    <h2>4 · Historial de experimentos y comparación</h2>
+    <h2>5 · Historial de experimentos y comparación</h2>
     <div class="barra-tabla">
       <span class="nota" id="nota-historial">Cada simulación terminada se guarda aquí. Marca dos filas para compararlas.</span>
       <div class="acciones">
@@ -291,7 +349,7 @@
 
   <!-- ========== Fórmulas ========== -->
   <details class="tarjeta">
-    <summary>5 · Fórmulas, variables y notas del modelo</summary>
+    <summary>6 · Fórmulas, variables y notas del modelo</summary>
     <div class="docs">
       <div>
         <h4>Variables (7)</h4>
@@ -314,10 +372,24 @@
           Tiempo de impacto: <code>t = √(2h₀ / g)</code>; la simulación se detiene ahí y el cuerpo no atraviesa el suelo.<br>
           Rapidez <code>|v| = √(vₓ² + v_y²)</code> y energía cinética <code>Ec = ½m|v|²</code>.
         </p>
+        <h4>Caída con resistencia del aire</h4>
+        <p>
+          En el <b>vacío</b> todos los cuerpos caen igual: <code>y = h₀ − ½gt²</code> no depende de la masa.
+          La diferencia entre un objeto pesado y uno ligero aparece por el aire:<br>
+          <code>F_arrastre = ½·ρ·Cd·A·v²</code>, con <code>k = ½·ρ·Cd·A</code> [kg/m].<br>
+          <code>a_y = −g − (k/m)·|v|·v_y</code> y <code>aₓ = a + F/m − (k/m)·|v|·vₓ</code>.<br>
+          Velocidad límite: <code>v_lim = √(m·g / k)</code>. El cuerpo liviano tiene menos inercia,
+          su velocidad límite es menor y por eso tarda más en llegar al suelo.
+        </p>
+        <p>
+          Como estas ecuaciones no tienen solución sencilla, se integran numéricamente con
+          <b>Runge–Kutta de 4.º orden</b> (paso de 1 a 5 ms) y el choque con el suelo se detecta
+          interpolando el instante exacto en que <code>y = 0</code>.
+        </p>
         <h4>Criterios de validez</h4>
         <p>
-          Los resultados se calculan con estas fórmulas (solución analítica) y la animación solo los representa,
-          de modo que la tabla y las gráficas coinciden con el cálculo teórico.
+          Sin aire, los resultados se calculan con las fórmulas analíticas exactas y la animación solo
+          los representa, de modo que la tabla y las gráficas coinciden con el cálculo teórico.
         </p>
       </div>
     </div>
@@ -398,10 +470,28 @@ function validarParametros(entrada) {
 /**
  * Prepara una simulación completa: aceleración, tiempo de vuelo, tiempo final
  * y la curva muestreada. No depende del DOM.
+ *
+ * Si `p.arrastre` es mayor que 0 (coeficiente k = ½·ρ·Cd·A, en kg/m) el
+ * movimiento se integra numéricamente con resistencia del aire cuadrática.
+ * Si vale 0 (o no se indica) se usan las fórmulas analíticas exactas.
  */
 function crearSimulacion(p, muestras) {
   const n = muestras || 240;
   const ax = p.aConfig + p.fuerza / p.masa;          // aₓ = a + F/m
+
+  if (p.arrastre > 0) {
+    const res = integrarConArrastre(p, ax, p.tiempo);
+    const ultimo = res.puntos[res.puntos.length - 1];
+    const xMax = Math.max(...res.puntos.map((pt) => pt.x), 1);
+    return {
+      p: p, ax: ax, numerica: true,
+      tVuelo: res.impacto ? res.tFinal : Infinity,
+      tFinal: res.tFinal, hayImpacto: res.impacto,
+      puntos: res.puntos, ultimo: ultimo, xMax: Math.max(xMax, 1),
+      energiaCineticaFinal: 0.5 * p.masa * (ultimo.v * ultimo.v),
+    };
+  }
+
   const tVuelo = (p.gravedad > 0 && p.altura > 0)
     ? Math.sqrt((2 * p.altura) / p.gravedad)         // t de impacto
     : 0;
@@ -421,10 +511,105 @@ function crearSimulacion(p, muestras) {
   );
 
   return {
-    p: p, ax: ax, tVuelo: tVuelo, tFinal: tFinal, hayImpacto: hayImpacto,
+    p: p, ax: ax, numerica: false, tVuelo: tVuelo, tFinal: tFinal, hayImpacto: hayImpacto,
     puntos: puntos, ultimo: ultimo, xMax: Math.max(xMax, 1),
     energiaCineticaFinal: 0.5 * p.masa * (ultimo.v * ultimo.v),
   };
+}
+
+/**
+ * Integra el movimiento con resistencia del aire cuadrática (RK4):
+ *   aₓ = a_config + F/m − (k/m)·|v|·vₓ
+ *   a_y = −g − (k/m)·|v|·v_y
+ * Devuelve las muestras cada 5 ms y el instante exacto del impacto (y = 0).
+ */
+function integrarConArrastre(p, ax, tMax) {
+  const k = p.arrastre, m = p.masa, g = p.gravedad;
+  const dt = Math.min(0.005, Math.max(0.001, tMax / 20000));
+  const cada = Math.max(1, Math.round(0.005 / dt));
+
+  let t = 0, x = 0, y = p.altura, vx = p.v0, vy = 0;
+
+  const derivada = (st) => {
+    const v = Math.hypot(st.vx, st.vy);
+    const factor = (k / m) * v;                    // |a| de arrastre / |v|
+    return { x: st.vx, y: st.vy, vx: ax - factor * st.vx, vy: -g - factor * st.vy };
+  };
+
+  const pasoRK4 = (st, h) => {
+    const k1 = derivada(st);
+    const s2 = { x: st.x + k1.x * h / 2, y: st.y + k1.y * h / 2, vx: st.vx + k1.vx * h / 2, vy: st.vy + k1.vy * h / 2 };
+    const k2 = derivada(s2);
+    const s3 = { x: st.x + k2.x * h / 2, y: st.y + k2.y * h / 2, vx: st.vx + k2.vx * h / 2, vy: st.vy + k2.vy * h / 2 };
+    const k3 = derivada(s3);
+    const s4 = { x: st.x + k3.x * h, y: st.y + k3.y * h, vx: st.vx + k3.vx * h, vy: st.vy + k3.vy * h };
+    const k4 = derivada(s4);
+    return {
+      x: st.x + (h / 6) * (k1.x + 2 * k2.x + 2 * k3.x + k4.x),
+      y: st.y + (h / 6) * (k1.y + 2 * k2.y + 2 * k3.y + k4.y),
+      vx: st.vx + (h / 6) * (k1.vx + 2 * k2.vx + 2 * k3.vx + k4.vx),
+      vy: st.vy + (h / 6) * (k1.vy + 2 * k2.vy + 2 * k3.vy + k4.vy),
+    };
+  };
+
+  const puntos = [{ t: 0, x: x, y: y, vx: vx, vy: vy, v: Math.hypot(vx, vy) }];
+  let impacto = false;
+
+  if (p.altura <= 0 || tMax <= 0) {
+    return { puntos: puntos, tFinal: 0, impacto: false };
+  }
+
+  const limite = Math.ceil(tMax / dt) + 2;
+  for (let i = 0; i < limite && t < tMax - 1e-12; i++) {
+    const nuevo = pasoRK4({ x: x, y: y, vx: vx, vy: vy }, dt);
+
+    if (nuevo.y <= 0) {                            // cruce del suelo: interpolar
+      const f = y / (y - nuevo.y);
+      const tImpacto = Math.min(tMax, t + f * dt);
+      const xc = x + f * (nuevo.x - x);
+      const vxc = vx + f * (nuevo.vx - vx);
+      const vyc = vy + f * (nuevo.vy - vy);
+      puntos.push({ t: tImpacto, x: xc, y: 0, vx: vxc, vy: vyc, v: Math.hypot(vxc, vyc) });
+      t = tImpacto; impacto = true;
+      break;
+    }
+
+    t = Math.min(tMax, t + dt);
+    x = nuevo.x; y = nuevo.y; vx = nuevo.vx; vy = nuevo.vy;
+    if (i % cada === 0 || t >= tMax - 1e-12) {
+      puntos.push({ t: t, x: x, y: y, vx: vx, vy: vy, v: Math.hypot(vx, vy) });
+    }
+  }
+
+  return { puntos: puntos, tFinal: t, impacto: impacto };
+}
+
+/** Muestra interpolada de una simulación (analítica o numérica). */
+function muestraDeSim(sim, t) {
+  if (!sim) return { x: 0, y: 0, vx: 0, vy: 0, v: 0 };
+  if (!sim.numerica) return muestraEn(sim.p, sim.ax, t);
+
+  const puntos = sim.puntos;
+  if (t <= puntos[0].t) return puntos[0];
+  const final = puntos[puntos.length - 1];
+  if (t >= final.t) return final;
+
+  let lo = 0, hi = puntos.length - 1;
+  while (hi - lo > 1) {
+    const medio = (lo + hi) >> 1;
+    if (puntos[medio].t <= t) lo = medio; else hi = medio;
+  }
+  const a = puntos[lo], b = puntos[hi];
+  const f = (t - a.t) / ((b.t - a.t) || 1);
+  const lerp = (u, w) => u + f * (w - u);
+  const vx = lerp(a.vx, b.vx), vy = lerp(a.vy, b.vy);
+  return { x: lerp(a.x, b.x), y: Math.max(0, lerp(a.y, b.y)), vx: vx, vy: vy, v: Math.hypot(vx, vy) };
+}
+
+/** Velocidad límite (terminal) de una caída con arrastre: v = √(m·g/k). */
+function velocidadLimite(masa, gravedad, arrastre) {
+  if (!(arrastre > 0)) return Infinity;
+  return Math.sqrt((masa * gravedad) / arrastre);
 }
 
 /** Posición y velocidades en el instante t (limitadas al tiempo de vuelo). */
@@ -551,6 +736,7 @@ function iniciar() {
   E.registrado = false;
   E.preview = false;
   E.ultimoTs = 0;
+  limpiarSeleccion();
 
   $("btn-pausar").disabled = false;
   $("btn-reanudar").disabled = true;
@@ -601,6 +787,13 @@ function limpiarTrayectoria() {
   dibujarEscena();
 }
 
+/** Quita la selección de filas (las gráficas vuelven a mostrar la simulación actual). */
+function limpiarSeleccion() {
+  if (!E.seleccion.length) return;
+  E.seleccion = [];
+  pintarHistorial();
+}
+
 /* =========================================================================
    BUCLE DE ANIMACIÓN
    ========================================================================= */
@@ -618,12 +811,21 @@ function bucle(ts) {
       $("btn-reanudar").disabled = true;
       registrarExperimento();
     }
-    const m = muestraEn(E.sim.p, E.sim.ax, E.t);
+    const m = muestraDeSim(E.sim, E.t);
     const ultimo = E.rastro[E.rastro.length - 1];
     if (!ultimo || Math.hypot(m.x - ultimo[0], m.y - ultimo[1]) > 0.03) {
       E.rastro.push([m.x, m.y]);
     }
     actualizarPanel();
+  }
+
+  if (C.activa) {
+    C.t = Math.min(C.fin, C.t + dt * E.ritmo);
+    if (C.t >= C.fin) {
+      C.activa = false;
+      pintarDatosCaida();
+    }
+    dibujarCaida();
   }
 
   dibujarEscena();
@@ -636,7 +838,7 @@ function bucle(ts) {
 
 function actualizarPanel() {
   const p = E.sim ? E.sim.p : null;
-  const m = E.sim ? muestraEn(p, E.sim.ax, E.t) : { x: 0, y: p ? p.altura : 0, vx: 0, vy: 0, v: 0 };
+  const m = E.sim ? muestraDeSim(E.sim, E.t) : { x: 0, y: p ? p.altura : 0, vx: 0, vy: 0, v: 0 };
   const ec = 0.5 * (p ? p.masa : 0) * m.v * m.v;
 
   $("r-t").innerHTML = nf(E.t, 3) + " <small>s</small>";
@@ -763,7 +965,7 @@ function dibujarEscena() {
     ctx.fillText("h₀ = " + nf(E.sim.p.altura, 1) + " m", a.x + 4, a.y - 6);
   }
 
-  const m = E.sim ? muestraEn(E.sim.p, E.sim.ax, E.t) : { x: 0, y: E.sim ? E.sim.p.altura : 10, vx: 0, vy: 0, v: 0 };
+  const m = E.sim ? muestraDeSim(E.sim, E.t) : { x: 0, y: E.sim ? E.sim.p.altura : 10, vx: 0, vy: 0, v: 0 };
 
   // Trayectoria recorrida
   if (E.rastro.length > 1) {
@@ -1042,7 +1244,7 @@ function dibujarGraficas() {
       ctx.strokeStyle = "rgba(255,255,255,.35)";
       ctx.beginPath(); ctx.moveTo(px, area.y); ctx.lineTo(px, area.y + area.alto); ctx.stroke();
       ctx.setLineDash([]);
-      const m = muestraEn(E.sim.p, E.sim.ax, E.t);
+      const m = muestraDeSim(E.sim, E.t);
       const valor = cfg.extraer ? cfg.extraer(m) : E.sim.ax;
       ctx.beginPath();
       ctx.arc(px, Y(valor), 3.2, 0, Math.PI * 2);
@@ -1053,13 +1255,249 @@ function dibujarGraficas() {
 }
 
 /* =========================================================================
+   CAÍDA COMPARADA: OBJETO PESADO VS OBJETO LIGERO
+   ========================================================================= */
+const C = { ligero: null, pesado: null, t: 0, fin: 0, activa: false };
+
+const CAMPOS_CAIDA = ["c-ligera", "c-pesada", "c-diametro", "c-cd", "c-rho"];
+
+function leerConfigCaida() {
+  const datos = {
+    ligera: leerNumero("c-ligera"),
+    pesada: leerNumero("c-pesada"),
+    diametro: leerNumero("c-diametro"),
+    cd: leerNumero("c-cd"),
+    rho: leerNumero("c-rho"),
+  };
+  const errores = [];
+  if (!(datos.ligera > 0)) errores.push("La masa del objeto ligero debe ser mayor que 0 kg.");
+  if (!(datos.pesada > 0)) errores.push("La masa del objeto pesado debe ser mayor que 0 kg.");
+  if (datos.ligera > 0 && datos.pesada > 0 && datos.pesada <= datos.ligera) {
+    errores.push("La masa del objeto pesado debe ser mayor que la del ligero.");
+  }
+  if (!(datos.diametro > 0)) errores.push("El diámetro debe ser mayor que 0 m.");
+  if (!(datos.cd > 0)) errores.push("El coeficiente de arrastre Cd debe ser mayor que 0.");
+  if (!(datos.rho > 0)) errores.push("La densidad del aire debe ser mayor que 0 kg/m³.");
+  return { ok: errores.length === 0, errores: errores, datos: datos };
+}
+
+function mostrarErrorCaida(mensajes) {
+  const caja = $("error-caida");
+  if (!mensajes.length) {
+    caja.innerHTML = "";
+    caja.classList.remove("visible");
+    return;
+  }
+  caja.innerHTML = mensajes.join("<br>");
+  caja.classList.add("visible");
+}
+
+/** k = ½ · ρ · Cd · A   [kg/m]  (A = área frontal de la esfera) */
+function coeficienteArrastre(d) {
+  const area = Math.PI * Math.pow(d.diametro / 2, 2);
+  return 0.5 * d.rho * d.cd * area;
+}
+
+/** Lanza la comparación: simula ambos objetos y anima la caída. */
+function compararCaida() {
+  const val = validarEnVivo();
+  const cfg = leerConfigCaida();
+
+  const avisos = cfg.errores.slice();
+  if (!val.ok) avisos.unshift("Revise las variables del panel de la izquierda.");
+  else if (!(val.parametros.altura > 0)) avisos.push("La altura inicial debe ser mayor que 0 m para comparar caídas.");
+
+  mostrarErrorCaida(avisos);
+  if (avisos.length) return;
+
+  const p = val.parametros;
+  const k = coeficienteArrastre(cfg.datos);
+  const base = {
+    v0: 0, aConfig: 0, fuerza: 0,
+    gravedad: p.gravedad, tiempo: p.tiempo, altura: p.altura, arrastre: k,
+  };
+
+  C.ligero = crearSimulacion({ ...base, masa: cfg.datos.ligera });
+  C.pesado = crearSimulacion({ ...base, masa: cfg.datos.pesada });
+  C.t = 0;
+  C.fin = Math.max(C.ligero.tFinal, C.pesado.tFinal);
+  C.activa = C.fin > 0;
+
+  // Se guardan en el historial y se seleccionan: las gráficas muestran las
+  // dos curvas superpuestas.
+  const numeros = [anadirAlHistorial(C.ligero), anadirAlHistorial(C.pesado)];
+  E.seleccion = numeros;
+  pintarHistorial();
+
+  $("c-detalle").textContent =
+    `k = ${nf(k, 5)} kg/m · los dos objetos miden ${nf(cfg.datos.diametro, 2)} m de diámetro.`;
+  pintarDatosCaida();
+  dibujarCaida();
+  dibujarGraficas();
+}
+
+/** Panel derecho: tabla comparativa de los dos objetos. */
+function pintarDatosCaida() {
+  const caja = $("caida-datos");
+  if (!C.ligero || !C.pesado) return;
+
+  const g = C.ligero.p.gravedad;
+  const kLigero = C.ligero.p.arrastre, kPesado = C.pesado.p.arrastre;
+  const vtLigero = velocidadLimite(C.ligero.p.masa, g, kLigero);
+  const vtPesado = velocidadLimite(C.pesado.p.masa, g, kPesado);
+  const tVacio = Math.sqrt((2 * C.ligero.p.altura) / g);
+
+  const filas = [
+    ["Masa (kg)", nf(C.ligero.p.masa, 2), nf(C.pesado.p.masa, 2)],
+    ["Velocidad límite (m/s)", nf(vtLigero, 2), nf(vtPesado, 2)],
+    ["Tiempo de caída (s)", nf(C.ligero.tFinal, 3), nf(C.pesado.tFinal, 3)],
+    ["Velocidad de impacto (m/s)", nf(C.ligero.ultimo.v, 2), nf(C.pesado.ultimo.v, 2)],
+    ["Energía cinética (J)", nf(C.ligero.energiaCineticaFinal, 2), nf(C.pesado.energiaCineticaFinal, 2)],
+  ];
+
+  const diferencia = Math.abs(C.pesado.tFinal - C.ligero.tFinal);
+  const pesadoAntes = C.pesado.tFinal < C.ligero.tFinal;
+
+  const resumen = C.activa
+    ? "Cayendo…"
+    : pesadoAntes
+      ? `El objeto <b>pesado</b> (${nf(C.pesado.p.masa, 2)} kg) llega <b>${nf(diferencia, 2)} s antes</b>
+         que el ligero (${nf(C.ligero.p.masa, 2)} kg): ${nf(C.pesado.tFinal, 3)} s frente a ${nf(C.ligero.tFinal, 3)} s.
+         Sin aire, los dos tardarían lo mismo: <b>${nf(Math.min(tVacio, C.ligero.p.tiempo), 3)} s</b>.`
+      : `Con estos valores los dos tardan prácticamente lo mismo (${nf(C.ligero.tFinal, 3)} s):
+         la resistencia del aire es despreciable frente al peso.`;
+
+  caja.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Caída libre con aire</th>
+          <th style="color:${COLORES[1]}">Ligero</th>
+          <th style="color:${COLORES[0]}">Pesado</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filas.map(([r, a, b]) => `<tr><td>${r}</td><td>${a}</td><td>${b}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="resumen-caida">${resumen}</div>`;
+}
+
+/** Dibuja la animación de los dos objetos cayendo en paralelo. */
+function dibujarCaida() {
+  const canvas = $("escena-caida");
+  const { ctx, ancho, alto } = ajustarCanvas(canvas);
+
+  ctx.clearRect(0, 0, ancho, alto);
+  ctx.fillStyle = "#0f1822";
+  ctx.fillRect(0, 0, ancho, alto);
+
+  const margen = { izq: 44, der: 12, arr: 30, aba: 34 };
+  const suelo = alto - margen.aba;
+  const techo = margen.arr;
+
+  if (!C.ligero || !C.pesado) {
+    ctx.fillStyle = "rgba(150,180,205,.7)";
+    ctx.font = "12px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Aún no hay comparación: pulse «Comparar la caída de ambos».", ancho / 2, alto / 2);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  const altura = Math.max(C.ligero.p.altura, 0.001);
+  const escala = (suelo - techo) / altura;
+  const Y = (h) => suelo - h * escala;
+
+  // Suelo
+  ctx.fillStyle = "rgba(55,90,120,.22)";
+  ctx.fillRect(0, suelo, ancho, margen.aba);
+  ctx.strokeStyle = "rgba(120,170,210,.55)";
+  ctx.beginPath(); ctx.moveTo(0, suelo); ctx.lineTo(ancho, suelo); ctx.stroke();
+
+  // Marcas de altura
+  ctx.font = "10px system-ui,sans-serif";
+  for (let i = 1; i <= 4; i++) {
+    const h = (altura * i) / 4;
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = "rgba(120,160,200,.16)";
+    ctx.beginPath(); ctx.moveTo(margen.izq - 6, Y(h)); ctx.lineTo(ancho - margen.der, Y(h)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(170,200,225,.6)";
+    ctx.fillText(nf(h, 1) + " m", 2, Y(h) + 3);
+  }
+
+  const columnas = [
+    { sim: C.ligero, x: ancho * 0.33, color: COLORES[1], radio: 8 },
+    { sim: C.pesado, x: ancho * 0.67, color: COLORES[0], radio: 11 },
+  ];
+
+  columnas.forEach((col) => {
+    // línea guía
+    ctx.setLineDash([2, 4]);
+    ctx.strokeStyle = "rgba(255,255,255,.10)";
+    ctx.beginPath(); ctx.moveTo(col.x, techo); ctx.lineTo(col.x, suelo); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // recorrido hasta el instante actual
+    const tActual = Math.min(C.t, col.sim.tFinal);
+    const pasos = 46;
+    ctx.beginPath();
+    for (let i = 0; i <= pasos; i++) {
+      const tt = (tActual * i) / pasos;
+      const yy = Y(muestraDeSim(col.sim, tt).y);
+      if (i === 0) ctx.moveTo(col.x, yy); else ctx.lineTo(col.x, yy);
+    }
+    ctx.strokeStyle = col.color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // esfera
+    const m = muestraDeSim(col.sim, C.t);
+    const yy = Y(m.y);
+    const halo = ctx.createRadialGradient(col.x - 3, yy - 3, 2, col.x, yy, col.radio);
+    halo.addColorStop(0, "#ffffff");
+    halo.addColorStop(0.45, col.color);
+    halo.addColorStop(1, col.color);
+    ctx.beginPath();
+    ctx.arc(col.x, yy, col.radio, 0, Math.PI * 2);
+    ctx.fillStyle = halo;
+    ctx.shadowColor = col.color;
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // etiquetas
+    ctx.fillStyle = col.color;
+    ctx.font = "600 11px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(nf(col.sim.p.masa, 2) + " kg", col.x, techo - 10);
+    ctx.fillStyle = "rgba(210,228,240,.9)";
+    ctx.font = "10px system-ui,sans-serif";
+    ctx.fillText(nf(m.y, 2) + " m", col.x, techo + 8);
+
+    if (C.t >= col.sim.tFinal && col.sim.tFinal > 0) {
+      ctx.fillStyle = col.color;
+      ctx.font = "600 10.5px system-ui,sans-serif";
+      ctx.fillText("llegó · " + nf(col.sim.tFinal, 2) + " s", col.x, suelo + 16);
+    }
+  });
+
+  // Reloj
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#e6edf3";
+  ctx.font = "600 12px system-ui,sans-serif";
+  ctx.fillText("t = " + nf(C.t, 2) + " s", ancho - margen.der, 16);
+  ctx.textAlign = "left";
+}
+
+/* =========================================================================
    HISTORIAL Y COMPARACIÓN
    ========================================================================= */
-function registrarExperimento() {
-  if (!E.sim || E.registrado) return;
-  E.registrado = true;
-
-  const sim = E.sim;
+/** Añade una simulación al historial y devuelve su número. */
+function anadirAlHistorial(sim) {
   const numero = (E.historial[E.historial.length - 1]?.numero || 0) + 1;
   E.historial.push({
     numero: numero,
@@ -1072,6 +1510,14 @@ function registrarExperimento() {
     ec: sim.energiaCineticaFinal,
     impacto: sim.hayImpacto,
   });
+  return numero;
+}
+
+function registrarExperimento() {
+  if (!E.sim || E.registrado) return;
+  E.registrado = true;
+
+  const numero = anadirAlHistorial(E.sim);
   pintarHistorial();
   $("nota-historial").textContent =
     `Experimento ${numero} guardado · ${E.historial.length} en total. Marca dos filas para compararlas.`;
@@ -1155,10 +1601,19 @@ function pintarComparacion() {
       `).join("")}
     </div>`;
 
-  const razon = (b.p.masa !== a.p.masa)
-    ? `Al tener más masa con la misma fuerza, la aceleración F/m baja de ${nf(a.ax, 3)} a ${nf(b.ax, 3)} m/s² ` +
-      `(relación ${nf(a.ax / (b.ax || 1), 2)}× ) y por eso el cuerpo recorre menos distancia antes de caer.`
-    : "Ambos experimentos usan la misma masa; las diferencias provienen de las demás variables.";
+  let razon;
+  if (a.p.arrastre > 0 && b.p.arrastre > 0) {
+    const vtA = velocidadLimite(a.p.masa, a.p.gravedad, a.p.arrastre);
+    const vtB = velocidadLimite(b.p.masa, b.p.gravedad, b.p.arrastre);
+    razon = `Caída con resistencia del aire y el mismo tamaño: la velocidad límite del objeto de ` +
+      `${nf(a.p.masa, 2)} kg es ${nf(vtA, 2)} m/s y la del de ${nf(b.p.masa, 2)} kg es ${nf(vtB, 2)} m/s. ` +
+      `El aire frena más al liviano, por eso tarda ${nf(Math.abs(a.tFinal - b.tFinal), 2)} s más en llegar.`;
+  } else if (b.p.masa !== a.p.masa) {
+    razon = `Al tener más masa con la misma fuerza, la aceleración F/m baja de ${nf(a.ax, 3)} a ${nf(b.ax, 3)} m/s² ` +
+      `(relación ${nf(a.ax / (b.ax || 1), 2)}× ) y por eso el cuerpo recorre menos distancia antes de caer.`;
+  } else {
+    razon = "Ambos experimentos usan la misma masa; las diferencias provienen de las demás variables.";
+  }
 
   caja.innerHTML = `
     <h3>Comparación de los experimentos ${a.numero} y ${b.numero}</h3>
@@ -1201,13 +1656,7 @@ function compararMasas() {
 
   const base = val.parametros;
   [2, 10].forEach((masa) => {
-    const p = { ...base, masa: masa };
-    const sim = crearSimulacion(p);
-    const numero = (E.historial[E.historial.length - 1]?.numero || 0) + 1;
-    E.historial.push({
-      numero: numero, p: p, ax: sim.ax, tFinal: sim.tFinal, tVuelo: sim.tVuelo,
-      puntos: sim.puntos, ultimo: sim.ultimo, ec: sim.energiaCineticaFinal, impacto: sim.hayImpacto,
-    });
+    anadirAlHistorial(crearSimulacion({ ...base, masa: masa }));
   });
   E.seleccion = E.historial.slice(-2).map((h) => h.numero);
   pintarHistorial();
@@ -1237,6 +1686,7 @@ function aplicarPreset(nombre) {
   E.corriendo = false;
   E.terminado = false;
   E.registrado = false;
+  limpiarSeleccion();
   validarEnVivo();
   actualizarPanel();
   dibujarTodo();
@@ -1259,6 +1709,11 @@ $("btn-borrar").addEventListener("click", () => {
   $("nota-historial").textContent = "Historial vacío. Cada simulación terminada se guardará aquí.";
 });
 $("btn-comparar-masas").addEventListener("click", compararMasas);
+$("btn-caida").addEventListener("click", compararCaida);
+CAMPOS_CAIDA.forEach((id) => {
+  $(id).addEventListener("input", () => mostrarErrorCaida([]));
+  $(id).addEventListener("blur", () => { const cfg = leerConfigCaida(); mostrarErrorCaida(cfg.errores); });
+});
 
 document.querySelectorAll("[data-preset]").forEach((boton) => {
   boton.addEventListener("click", () => aplicarPreset(boton.dataset.preset));
@@ -1273,7 +1728,7 @@ CAMPOS.forEach((id) => {
       E.rastro = [];
       E.terminado = false;
       E.registrado = false;
-      E.seleccion = [];
+      limpiarSeleccion();
     }
     const val = validarEnVivo();
     if (!val.ok) E.sim = null;
@@ -1323,6 +1778,7 @@ window.addEventListener("resize", dibujarTodo);
    ========================================================================= */
 function dibujarTodo() {
   dibujarEscena();
+  dibujarCaida();
   dibujarGraficas();
 }
 
